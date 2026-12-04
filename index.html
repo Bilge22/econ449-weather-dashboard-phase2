@@ -225,6 +225,19 @@ table.data.compact td, table.data.compact th { padding: 4px 6px; }
 table.data.compact td .sub { display: block; font-size: 11px; color: var(--muted); }
 table.data.compact td.tot { font-weight: 700; background: #f6f9ef; }
 
+/* Phase 2 · Page 6 Report */
+.report .rp { max-width: 980px; }
+.report .rp h3 { font-size: 16px; margin: 18px 0 6px; }
+.report .rp h3:first-child { margin-top: 0; }
+.report .rp p, .report .rp li { line-height: 1.55; max-width: 78ch; }
+.report .rp ul { padding-left: 20px; margin: 4px 0 8px; }
+.report .rp-table { margin: 4px 0 10px; }
+.report .rp-table td { vertical-align: top; white-space: normal; }
+.report .rp-table td:first-child { white-space: nowrap; }
+.report .rp-fc { max-width: 520px; }
+.report .rp-first { max-width: 980px; margin-bottom: 12px; }
+@media (max-width: 800px) { .tabs { flex-wrap: wrap; } }   /* six tabs: wrap on narrow screens instead of widening the page */
+
 </style>
 </head>
 <body>
@@ -245,6 +258,7 @@ table.data.compact td.tot { font-weight: 700; background: #f6f9ef; }
     <a href="#timing" id="tab-timing" role="tab">3 · Seasonal Timing</a>
     <a href="#segments" id="tab-segments" role="tab">4 · Segments</a>
     <a href="#model" id="tab-model" role="tab">5 · Model</a>
+    <a href="#report" id="tab-report" role="tab">6 · Report</a>
   </nav>
   <div class="labels-legend" aria-label="Data labels">
     <span class="tag-src real">REAL HISTORICAL WEATHER</span><span class="tag-src fc">FORECAST WEATHER</span><span class="tag-src synth">SYNTHETIC SALES</span><span class="tag-src pred">MODEL PREDICTION</span><span class="tag-src hypo">HYPOTHETICAL SCENARIO</span>
@@ -636,6 +650,105 @@ table.data.compact td.tot { font-weight: 700; background: #f6f9ef; }
     </div>
     <details class="advanced"><summary>Model specification</summary><div class="adv-body"><ul class="method" id="mdl-method"></ul></div></details>
   </section>
+  <!-- PAGE 6 · REPORT (Phase 2; static text, every number checked against the saved results by phase2/scripts/p2_13_test_report_tab.py) -->
+  <section id="page-report" class="page report" hidden>
+    <div class="p3-head">
+      <h2 class="p3-title">Report</h2>
+      <p class="p3-sub">Weather-driven demand sensing for Arçelik · ECON 449 · Use Case 11 · Phase 2</p>
+      <p class="p3-intro">Supervised prediction of daily air-conditioner (AC) sales by province and segmentation of provinces by heat response. Sales information up to 2 December 2026; forecast retrieved 3 December 2026.</p>
+    </div>
+    <p class="card-note">Filters at the top do not apply on this page. All numbers come from the saved project results shown on Pages 2, 4 and 5.</p>
+
+    <div class="caution rp-first">
+      <strong>Read first.</strong>
+      <ul>
+        <li><span class="tag-src real">REAL HISTORICAL WEATHER</span> and <span class="tag-src fc">FORECAST WEATHER</span> come from Open-Meteo.</li>
+        <li><span class="tag-src synth">SYNTHETIC SALES</span> are simulated (fixed seed 449) and are <b>not actual Arçelik or Beko sales</b>. Their response to temperature was designed into the simulation.</li>
+        <li><span class="tag-src pred">MODEL PREDICTION</span> values are estimates of these synthetic sales. The results show that the workflow works on simulated data; they are not evidence about real demand or business impact.</li>
+      </ul>
+    </div>
+
+    <article class="card wide rp">
+      <h3>1 · Summary</h3>
+      <p>We predict daily AC units for 10 Turkish provinces from temperature, day of week, month and earlier sales. On a held-out test period (January–October 2026, used once), the linear model M1 reduces the weighted error (WAPE) from 36.0 % for the previous-week baseline to 21.1 % (R² 0.896 vs 0.712). M1 predicts 2,153.6 AC units for the 10 provinces over 3–9 December 2026; no province reaches the 35 °C alert level. Clustering found <b>no reliable differences in how strongly provinces react to heat</b>, which is the expected result because every province was simulated with the same temperature response. Two operational segments based on heat exposure are given for planning.</p>
+
+      <h3>2 · Data and labels</h3>
+      <div class="table-wrap"><table class="data rp-table">
+        <thead><tr><th>Label</th><th>Content</th><th>Period</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag-src real">REAL HISTORICAL WEATHER</span></td><td>Open-Meteo Historical Weather API, daily maximum temperature at 2 m (best_match), one provincial-centre point per province. Page 3 compares years with the 1991–2020 reference using ERA5 only.</td><td>2022-01-01 to 2026-12-02</td></tr>
+          <tr><td><span class="tag-src fc">FORECAST WEATHER</span></td><td>Open-Meteo Forecast API, daily maximum temperature; snapshot retrieved 2026-12-03 12:51 (+03:00).</td><td>2026-12-03 to 2026-12-09</td></tr>
+          <tr><td><span class="tag-src synth">SYNTHETIC SALES</span></td><td>Daily units for 10 provinces × 2 brands (Arçelik, Beko) × 3 categories (AC, refrigerator, freezer) × 2 channels (dealer, online). Province size from TÜİK 2024 population. AC response to daily Tmax: 0.25 + 0.12·max(0, T − 20) + 0.10·max(0, T − 30), the same for every province, with random noise.</td><td>2022-01-01 to 2026-12-02</td></tr>
+          <tr><td><span class="tag-src pred">MODEL PREDICTION</span></td><td>M1 estimates of synthetic AC units: final-test predictions (Page 5) and the forecast for 3–9 December (Page 2).</td><td>2026-01-01 to 2026-10-31; 2026-12-03 to 2026-12-09</td></tr>
+          <tr><td><span class="tag-src hypo">HYPOTHETICAL SCENARIO</span></td><td>Page 3 only: the same simulation re-run with temperatures shifted in time.</td><td>2022–2026</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>3 · Supervised model (M1)</h3>
+      <ul>
+        <li><b>Target:</b> daily AC units per province (all brands and channels), 17,650 province-days from 2022-01-01 to 2026-10-31.</li>
+        <li><b>Features:</b> same-day maximum temperature (the forecast at prediction time) with hinge terms at 15, 20, 25, 30 and 35 °C; day of week; month (season); sales 7 days earlier; mean sales 7–13 days earlier. Both sales inputs are known up to 7 days ahead.</li>
+        <li><b>Model:</b> linear regression on the province-normalised target (units ÷ the province's training mean), 26 coefficients. <b>Baseline B0:</b> sales 7 days earlier.</li>
+        <li><b>Chronological evaluation:</b> training 2022–2024, validation 2025 (model choice), final test January–October 2026, run once; the data were never shuffled and the model was not changed afterwards.</li>
+        <li><b>Leakage controls:</b> only earlier sales are used as inputs; flags that depend on later days (heat-wave day, hot week) are excluded; province scales come from training data only.</li>
+      </ul>
+
+      <h3>4 · Results (final test, 3,040 province-days)</h3>
+      <div class="table-wrap"><table class="data rp-table">
+        <thead><tr><th></th><th class="num">MAE (units/day)</th><th class="num">WAPE</th><th class="num">R²</th><th class="num">Validation 2025: WAPE / R²</th></tr></thead>
+        <tbody>
+          <tr><td>B0 previous week</td><td class="num">44.5</td><td class="num">36.0 %</td><td class="num">0.712</td><td class="num">39.4 % / 0.648</td></tr>
+          <tr><td><b>M1</b></td><td class="num"><b>26.0</b></td><td class="num"><b>21.1 %</b></td><td class="num"><b>0.896</b></td><td class="num">21.1 % / 0.882</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li>M1 beats the baseline overall and in every province. Validation and test WAPE are similar, although this alone does not rule out overfitting.</li>
+        <li><b>Drivers</b> (increase in validation WAPE when one input group is shuffled): temperature +53.7 pp, earlier sales +8.5, month +4.4, day of week +1.1. Temperature dominates because the synthetic sales were generated from it.</li>
+        <li><b>Where M1 goes wrong:</b> it is worse than the baseline in January–March (WAPE 33.6 / 28.0 / 28.8 % vs 24.1 / 24.0 / 23.6 %). It under-predicts Istanbul (mean error −85.2 units per day) and Ankara (−18.3) and over-predicts Adana (+20.9), Diyarbakir (+16.6), Izmir (+16.0) and Antalya (+15.7): one additive temperature curve does not fully fit the multiplicative simulation.</li>
+      </ul>
+
+      <h3>5 · Forecast use: 3–9 December 2026</h3>
+      <p>Inputs: <span class="tag-src fc">FORECAST WEATHER</span> retrieved 2026-12-03 12:51 (+03:00) and <span class="tag-src synth">SYNTHETIC SALES</span> up to 2026-12-02. The warmest forecast day is 17.5 °C, so no province has a 35 °C alert. <span class="tag-src pred">MODEL PREDICTION</span>, 7-day totals (AC units):</p>
+      <div class="table-wrap"><table class="data rp-table rp-fc">
+        <thead><tr><th>Province</th><th class="num">Predicted units</th><th>Province</th><th class="num">Predicted units</th></tr></thead>
+        <tbody>
+          <tr><td>Istanbul</td><td class="num">657.4</td><td>Bursa</td><td class="num">156.5</td></tr>
+          <tr><td>Izmir</td><td class="num">281.9</td><td>Gaziantep</td><td class="num">141.1</td></tr>
+          <tr><td>Ankara</td><td class="num">281.4</td><td>Diyarbakir</td><td class="num">131.8</td></tr>
+          <tr><td>Antalya</td><td class="num">177.4</td><td>Mersin</td><td class="num">113.5</td></tr>
+          <tr><td>Adana</td><td class="num">156.6</td><td>Mugla</td><td class="num">56.0</td></tr>
+        </tbody>
+      </table></div>
+      <p>Total: 2,153.6 units. Daily values are on Page 2. M1 is a regression model that predicts daily AC units, so the cost-of-acting rule for choosing a yes/no classification threshold does not apply. The 35 °C alert is the Phase 1 weather rule (any forecast day with Tmax &gt; 35 °C), not a learned classification threshold.</p>
+
+      <h3>6 · Clustering provinces by heat response</h3>
+      <p><b>Question:</b> do provinces differ in how strongly AC sales react to heat? <b>Measures</b> (training data 2022–2024, April–October days with 20–32 °C, adjusted for day of week and month): relative response (% more units per +1 °C) and hot-day uplift (30–32 °C vs 20–24 °C), with 14-day block-bootstrap intervals (500 replicates). <b>Criteria fixed beforehand:</b> silhouette ≥ 0.25, median bootstrap ARI ≥ 0.6, at least 2 provinces per cluster, and a significant heterogeneity test.</p>
+      <p><b>Result: no reliable heat-sensitivity clusters.</b> Relative responses are 23.4–27.1 % per °C with overlapping intervals; heterogeneity Q = 8.68 and 8.16, below 16.919 (χ² with 9 degrees of freedom, 95 %). The elbow chart shows an apparent bend at k = 2 (within-cluster sum of squares falls from 18.0 to 3.6) and k = 2 has the highest silhouette (0.625), but the split is unstable (median bootstrap ARI 0.29). Absolute responses (units per °C) follow population (r = 0.9998; 0.40–0.44 units per °C per 100,000 people), so they reflect market size, not sensitivity.</p>
+
+      <h3>7 · Operational segments (heat exposure, not sensitivity)</h3>
+      <p>Measures: share of AC units sold on days ≥ 30 °C, hot days per year and July–August share. k = 2 was selected: the elbow has no sharp bend; among candidates meeting the criteria k = 2 has the highest silhouette (0.406; k = 4 leaves Istanbul alone in a cluster) and is the most stable (bootstrap ARI 1.00); two groups map onto two stocking plans.</p>
+      <div class="table-wrap"><table class="data rp-table">
+        <thead><tr><th>Segment</th><th>Provinces · population share</th><th>Profile</th><th>Action (non-causal)</th></tr></thead>
+        <tbody>
+          <tr><td><b>Long hot season</b></td><td>Adana, Antalya, Diyarbakir, Gaziantep, Izmir, Mersin · 37.4 %</td><td>62–78 % of AC units on ≥ 30 °C days; 112–136 hot days per year</td><td>Position AC stock before the typical warming onset and keep it through September; watch the &gt; 35 °C forecast alerts.</td></tr>
+          <tr><td><b>Short or mild hot season</b></td><td>Ankara, Bursa, Istanbul, Mugla · 62.6 %</td><td>28–59 % of AC units on ≥ 30 °C days; 36–85 hot days per year</td><td>Keep AC inventory lean outside July–August and plan a short peak window; review weekly against the 7-day forecast.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>8 · Limitations</h3>
+      <ul>
+        <li><b>Synthetic target:</b> M1 recovers a relationship we built into the simulation. A model that knew the simulation formula would reach R² 0.979. Real sales data are required before any business decision.</li>
+        <li><b>Realised temperatures:</b> test errors use observed temperatures, not forecasts; with forecast inputs the errors would be larger.</li>
+        <li><b>Earlier test-period access:</b> before the protocol was fixed, an exploratory audit computed reference results on the 2026 period. They were not used for model choice, but the test period was not completely untouched.</li>
+        <li><b>Winter months and province bias:</b> in January–March last week's sales are at least as informative as M1; large provinces are under-predicted.</li>
+        <li><b>Segments:</b> only 10 provinces; climate and market size are partly confounded; the criteria are project heuristics, not significance tests.</li>
+        <li><b>December forecast:</b> forecast temperatures are cold, so predictions sit near the low-season level.</li>
+      </ul>
+
+      <h3>9 · Reproducibility and sources</h3>
+      <p>Python 3 (standard library) scripts build the features, fit and test M1, produce the forecast and the segmentation, and build this dashboard. <b>Code and data are available upon request.</b> Sources: Open-Meteo Historical Weather and Forecast APIs (CC BY 4.0); TÜİK address-based population statistics 2024 (province size).</p>
+    </article>
+  </section>
 </main>
 
 <footer>
@@ -871,7 +984,7 @@ window.DASHBOARD_DATA = {"dates":["2022-01-01","2022-01-02","2022-01-03","2022-0
     $('f-category').value = state.category; $('f-channel').value = state.channel;
     $('f-from').value = D.dates[state.from]; $('f-to').value = D.dates[state.to];
     var n = state.to - state.from + 1;
-    $('filter-note').textContent = (currentPage() === 'segments' || currentPage() === 'model')
+    $('filter-note').textContent = (currentPage() === 'segments' || currentPage() === 'model' || currentPage() === 'report')
       ? 'The filters at the top do not apply on this page.'
       : currentPage() === 'timing'
       ? 'Page 3 always shows ' + D.dates[0] + ' to ' + D.dates[ND - 1] + '; the From/To period applies to Pages 1–2 only. Province, brand, category and channel filters apply to the sales charts here.'
@@ -1855,7 +1968,7 @@ window.DASHBOARD_DATA = {"dates":["2022-01-01","2022-01-02","2022-01-03","2022-0
   // ------------------------------------------------------------------ routing + render
   function currentPage() {
     var h = location.hash;
-    return h === '#detail' ? 'detail' : h === '#timing' ? 'timing' : h === '#segments' ? 'segments' : h === '#model' ? 'model' : 'overview';
+    return h === '#detail' ? 'detail' : h === '#timing' ? 'timing' : h === '#segments' ? 'segments' : h === '#model' ? 'model' : h === '#report' ? 'report' : 'overview';
   }
   function render() {
     var page = currentPage();
@@ -1864,9 +1977,10 @@ window.DASHBOARD_DATA = {"dates":["2022-01-01","2022-01-02","2022-01-03","2022-0
     $('page-timing').hidden = page !== 'timing';
     $('page-segments').hidden = page !== 'segments';
     $('page-model').hidden = page !== 'model';
-    ['overview', 'detail', 'timing', 'segments', 'model'].forEach(function (pg) { $('tab-' + pg).classList.toggle('active', page === pg); });
+    $('page-report').hidden = page !== 'report';
+    ['overview', 'detail', 'timing', 'segments', 'model', 'report'].forEach(function (pg) { $('tab-' + pg).classList.toggle('active', page === pg); });
     document.querySelector('.filters').classList.toggle('p3', page === 'timing');
-    document.querySelector('.filters').classList.toggle('p45', page === 'segments' || page === 'model');
+    document.querySelector('.filters').classList.toggle('p45', page === 'segments' || page === 'model' || page === 'report');
     syncFilters();
     if (page === 'timing') {
       renderTiming();
@@ -1874,6 +1988,8 @@ window.DASHBOARD_DATA = {"dates":["2022-01-01","2022-01-02","2022-01-03","2022-0
       renderSegments();
     } else if (page === 'model') {
       renderModel();
+    } else if (page === 'report') {
+      // Page 6 is static text: nothing to compute
     } else {
       var f = selection(state);
       var agg = aggregate(f), wk = weekly(agg, f), wx = weather(f);
